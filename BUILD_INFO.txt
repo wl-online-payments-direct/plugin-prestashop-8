@@ -1,1 +1,1 @@
-Built from Worldline-Plugins/plugin-prestashop-8-PRE-RELEASE@v2.0.41 on Thu Sep 10 14:36:14 UTC 2026
+Built from Worldline-Plugins/plugin-prestashop-8-PRE-RELEASE@v2.0.42 on Mon Oct  5 07:36:32 UTC 2026
