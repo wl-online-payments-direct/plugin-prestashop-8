@@ -2,7 +2,7 @@
 <module>
     <name>worldlineop</name>
     <displayName>Worldline Online Payments</displayName>
-    <version>2.0.37</version>
+    <version>2.0.43</version>
     <author>Worldline Online Payments</author>
     <description>This module offers a 1-click integration to start accepting payments and grow your revenues by offering your customers with global and regional payment methods to sell across Europe.</description>
     <tab>payments_gateways</tab>

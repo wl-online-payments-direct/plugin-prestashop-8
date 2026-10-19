@@ -69,7 +69,7 @@ abstract class SettingsUpdater
         AbstractSettingsResolver $resolver,
         Settings $settings,
         AbstractValidationData $validationData,
-        \Worldlineop $module,
+        \Worldlineop $module
     ) {
         $this->serializer = $serializer;
         $this->resolver = $resolver;

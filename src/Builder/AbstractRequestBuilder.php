@@ -107,7 +107,7 @@ abstract class AbstractRequestBuilder implements PaymentRequestBuilderInterface
         Settings $settings,
         \Worldlineop $module,
         \Context $context,
-        ShoppingCartPresenter $shoppingCartPresenter,
+        ShoppingCartPresenter $shoppingCartPresenter
     ) {
         $this->settings = $settings;
         $this->module = $module;

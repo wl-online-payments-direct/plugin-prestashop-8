@@ -51,7 +51,7 @@ class StoredCardsPresenter implements PresenterInterface
         \Worldlineop $module,
         \Context $context,
         MerchantClient $merchantClient,
-        TokenRepository $tokenRepository,
+        TokenRepository $tokenRepository
     ) {
         $this->module = $module;
         $this->context = $context;

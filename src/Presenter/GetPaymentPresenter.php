@@ -77,7 +77,7 @@ class GetPaymentPresenter
         \Worldlineop $module,
         ClientFactory $merchantClientFactory,
         SettingsLoader $settingsLoader,
-        LoggerFactory $loggerFactory,
+        LoggerFactory $loggerFactory
     ) {
         $this->module = $module;
         $this->merchantClientFactory = $merchantClientFactory;
@@ -400,7 +400,9 @@ class GetPaymentPresenter
                 $this->presentedData->cardDetails['secureKey'] = $this->cart->secure_key;
             }
             if (in_array($paymentResponse->getStatus(), self::STATUS_ACCEPTED)) {
-                if (($paymentOutput->getAcquiredAmount()->getAmount() !== $paymentOutput->getAmountOfMoney()->getAmount()) && ($paymentOutput->getSurchargeSpecificOutput() === null)) {
+                /** @var \OnlinePayments\Sdk\Domain\SurchargeSpecificOutput|null $surchargeOutput */
+                $surchargeOutput = $paymentOutput->getSurchargeSpecificOutput();
+                if (($paymentOutput->getAcquiredAmount()->getAmount() !== $paymentOutput->getAmountOfMoney()->getAmount()) && $surchargeOutput === null) {
                     $this->logger->debug('Captured event for an incomplete partial payment');
 
                     return;

@@ -60,7 +60,7 @@ class Tools
      */
     public static function isGuestCheckout(\Context $context)
     {
-        return isset($context->customer) && (bool) $context->customer->is_guest;
+        return isset($context->customer) && $context->customer->is_guest;
     }
 
     /**

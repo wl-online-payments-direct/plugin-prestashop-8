@@ -44,7 +44,7 @@ class GetRefundPresenter
      */
     public function __construct(
         \Worldlineop $module,
-        LoggerFactory $loggerFactory,
+        LoggerFactory $loggerFactory
     ) {
         $this->module = $module;
         $this->logger = $loggerFactory->setChannel('GetPaymentPresenter');

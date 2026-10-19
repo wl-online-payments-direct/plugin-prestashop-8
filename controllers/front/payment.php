@@ -92,7 +92,7 @@ class WorldlineopPaymentModuleFrontController extends ModuleFrontController
         // Safeguard: a token the platform returned is never written when saving is off or the
         // shopper is a guest. The request already asked for no consent, so this only catches a
         // token that came back anyway.
-        /** @var \WorldlineOP\PrestaShop\Configuration\Entity\Settings $settings */
+        /** @var WorldlineOP\PrestaShop\Configuration\Entity\Settings $settings */
         $settings = $this->module->getService('worldlineop.settings');
         if (false === $hostedTokenizationResponse->getToken()->getIsTemporary() && (
             self::TOKEN_STATUS_CREATED === $hostedTokenizationResponse->getTokenStatus()

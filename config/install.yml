@@ -18,5 +18,6 @@ services:
       - '@worldlineop.settings.account.updater'
       - '@worldlineop.settings.advanced_settings.updater'
       - '@worldlineop.settings.payment_methods.updater'
+      - '@worldlineop.settings.defaults'
       - !php/const _PS_VERSION_
       - '@worldlineop.logger.factory'

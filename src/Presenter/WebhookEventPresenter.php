@@ -59,7 +59,7 @@ class WebhookEventPresenter
     public function __construct(
         GetPaymentPresenter $paymentPresenter,
         GetRefundPresenter $refundPresenter,
-        LoggerFactory $loggerFactory,
+        LoggerFactory $loggerFactory
     ) {
         $this->paymentPresenter = $paymentPresenter;
         $this->refundPresenter = $refundPresenter;
@@ -120,17 +120,36 @@ class WebhookEventPresenter
      */
     private function shouldHandleEvent($event)
     {
-        $payment = $event->getPayment() ?: null;
-        $paymentOutput = $payment ? $payment->getPaymentOutput() : null;
-        $redirectMethodSpecificInput = $paymentOutput ? $paymentOutput->getRedirectPaymentMethodSpecificOutput() : null;
-        $paymentProductId = $redirectMethodSpecificInput ? $redirectMethodSpecificInput->getPaymentProductId() : null;
-        $amountOfMoney = $paymentOutput->getAmountOfMoney() ? $paymentOutput->getAmountOfMoney()->getAmount() : null;
-        $acquiredAmount = $paymentOutput->getAcquiredAmount() ? $paymentOutput->getAcquiredAmount()->getAmount() : null;
+        /** @var \OnlinePayments\Sdk\Domain\PaymentResponse|null $payment */
+        $payment = $event->getPayment();
+        if (empty($payment)) {
+            return true;
+        }
+        /** @var \OnlinePayments\Sdk\Domain\PaymentOutput|null $paymentOutput */
+        $paymentOutput = $payment->getPaymentOutput();
+        if (empty($paymentOutput)) {
+            return true;
+        }
+        /** @var \OnlinePayments\Sdk\Domain\RedirectPaymentMethodSpecificOutput|null $redirectMethodSpecificInput */
+        $redirectMethodSpecificInput = $paymentOutput->getRedirectPaymentMethodSpecificOutput();
+        if (empty($redirectMethodSpecificInput)) {
+            // Not a redirect payment (card, mobile, token) — no product-specific amount guard needed
+            return true;
+        }
+        $paymentProductId = $redirectMethodSpecificInput->getPaymentProductId();
 
         if ($paymentProductId === self::CVCO_PRODUCT_ID
             || $paymentProductId === self::MEALVOUCHER_PRODUCT_ID
             || $paymentProductId === self::ILLICADO_PRODUCT_ID) {
-            return $amountOfMoney && $acquiredAmount && ($amountOfMoney === $acquiredAmount);
+            /** @var \OnlinePayments\Sdk\Domain\AmountOfMoney|null $amountOfMoney */
+            $amountOfMoney = $paymentOutput->getAmountOfMoney();
+            /** @var \OnlinePayments\Sdk\Domain\AmountOfMoney|null $acquiredAmount */
+            $acquiredAmount = $paymentOutput->getAcquiredAmount();
+            if (empty($amountOfMoney) || empty($acquiredAmount)) {
+                return true;
+            }
+
+            return $amountOfMoney->getAmount() === $acquiredAmount->getAmount();
         }
 
         return true;

@@ -1,7 +1,7 @@
 {
   "name": "worldline/prestashop-8",
   "description": "Worldline GoPay module for Prestashop 8+",
-  "version": "2.0.42",
+  "version": "2.0.43",
   "author": "Worldline GoPay",
   "license": "AFL-3.0",
   "config": {
@@ -9,7 +9,7 @@
     "optimize-autoloader": true,
     "prepend-autoloader": false,
     "platform": {
-      "php": "8.0"
+      "php": "7.4"
     }
   },
   "require": {

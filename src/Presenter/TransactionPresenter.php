@@ -57,7 +57,7 @@ class TransactionPresenter implements PresenterInterface
 
     public function __construct(
         TransactionRepository $transactionRepository,
-        MerchantClient $merchantClient,
+        MerchantClient $merchantClient
     ) {
         $this->transactionRepository = $transactionRepository;
         $this->merchantClient = $merchantClient;

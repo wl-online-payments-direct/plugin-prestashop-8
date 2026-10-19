@@ -32,7 +32,7 @@ class ProductFormModifier
     private $formBuilderModifier;
 
     public function __construct(
-        FormBuilderModifier $formBuilderModifier,
+        FormBuilderModifier $formBuilderModifier
     ) {
         $this->formBuilderModifier = $formBuilderModifier;
     }

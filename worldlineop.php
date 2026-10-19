@@ -42,7 +42,7 @@ class Worldlineop extends PaymentModule
     {
         $this->name = 'worldlineop';
         $this->author = 'Worldline Online Payments';
-        $this->version = '2.0.42';
+        $this->version = '2.0.43';
         $this->tab = 'payments_gateways';
         $this->module_key = '089d13d0218de8085259e542483f4438';
         $this->currencies = true;
@@ -148,7 +148,7 @@ class Worldlineop extends PaymentModule
     public function getService($serviceName)
     {
         if ($this->serviceContainer === null) {
-            $this->serviceContainer = new \PrestaShop\ModuleLibServiceContainer\DependencyInjection\ServiceContainer(
+            $this->serviceContainer = new ServiceContainer(
                 $this->name . str_replace('.', '', $this->version),
                 $this->getLocalPath()
             );
@@ -162,7 +162,7 @@ class Worldlineop extends PaymentModule
      */
     public function getContent()
     {
-        $mboInstaller = new \Prestashop\ModuleLibMboInstaller\DependencyBuilder($this);
+        $mboInstaller = new Prestashop\ModuleLibMboInstaller\DependencyBuilder($this);
         if (!$mboInstaller->areDependenciesMet()) {
             $dependencies = $mboInstaller->handleDependencies();
             $this->smarty->assign('dependencies', $dependencies);
@@ -228,16 +228,12 @@ class Worldlineop extends PaymentModule
     }
 
     /**
+     * Configuration page scripts are loaded in AdminWorldlineopConfigurationController::setMedia()
+     *
      * @return string
      */
     public function hookDisplayBackOfficeFooter()
     {
-        if (Tools::getValue('controller') == 'AdminWorldlineopConfiguration') {
-            $this->smarty->assign('worldlineopJsPath', $this->getPathUri() . 'views/js/');
-
-            return $this->display(__FILE__, 'views/templates/admin/backOfficeFooter.tpl');
-        }
-
         return '';
     }
 
@@ -250,7 +246,7 @@ class Worldlineop extends PaymentModule
             /** @var WorldlineOP\PrestaShop\Presenter\PaymentOptionsPresenter $paymentOptionsPresenter */
             $paymentOptionsPresenter = $this->getService('worldlineop.payment.presenter');
         } catch (Exception $e) {
-            $this->logger->error('Error while presenting payment options', ['message' => $e->getMessage()]);
+            $this->getLogger()->error('Error while presenting payment options', ['message' => $e->getMessage()]);
 
             return [];
         }
@@ -291,7 +287,7 @@ class Worldlineop extends PaymentModule
         // checkout flow, and the client's requirement is that a customer can still reach cards they
         // saved earlier to view and delete them. Only guests are excluded, and only because a guest
         // can never have saved one.
-        if (WorldlineOP\PrestaShop\Utils\Tools::isGuestCheckout($this->context)) {
+        if (ToolsWorldline::isGuestCheckout($this->context)) {
             return '';
         }
 
@@ -517,7 +513,7 @@ class Worldlineop extends PaymentModule
                 false, true, Db::ON_DUPLICATE_KEY
             );
         } catch (Exception $e) {
-            $this->logger->error($e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            $this->getLogger()->error($e->getMessage(), ['trace' => $e->getTraceAsString()]);
         }
     }
 
@@ -533,7 +529,7 @@ class Worldlineop extends PaymentModule
             try {
                 Db::getInstance()->insert('worldlineop_product_gift_card', ['id_product' => (int) $idProduct, 'product_type' => pSQL($form['type'])], false, true, Db::ON_DUPLICATE_KEY);
             } catch (Exception $e) {
-                $this->logger->error($e->getMessage(), ['trace' => $e->getTraceAsString()]);
+                $this->getLogger()->error($e->getMessage(), ['trace' => $e->getTraceAsString()]);
             }
         }
     }

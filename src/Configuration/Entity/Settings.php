@@ -61,6 +61,10 @@ class Settings
             $endpoint = $this->advancedSettings->prodEndpoint ?: self::DEFAULT_SDK_ENDPOINT_PROD;
         }
         $this->credentials->endpoint = rtrim($endpoint, '/');
+        // The SDK authenticator only accepts strings, explicit nulls in stored settings must never reach it
+        foreach (['pspid', 'apiKey', 'apiSecret', 'webhooksKey', 'webhooksSecret'] as $credential) {
+            $this->credentials->{$credential} = (string) $this->credentials->{$credential};
+        }
         if (null === $this->advancedSettings->displayPaymentConfirmationPage) {
             $this->advancedSettings->displayPaymentConfirmationPage = true;
         }
