@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.44] - 2026-11-12
+### Fixed
+- Module upgrade on PrestaShop 9 failing because the shop context was restored without the shop ID
+- Upgrade from 1.4.x to 2.0.x resetting the configured 3DS exemption type and amount to default values
+- Build checkout payment option module names from the module name
+- HTTP 500 error on checkout after uninstalling and reinstalling the module without clearing the cache
+
 ## [2.0.43] - 2026-14-10
 ### Fixed
 - Issues regarding multistore

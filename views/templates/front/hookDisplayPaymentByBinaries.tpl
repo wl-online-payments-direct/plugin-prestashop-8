@@ -14,7 +14,7 @@
 
 <!-- Single HTP -->
 {if isset($displayHTP) && $displayHTP}
-<div class="js-payment-binary js-payment-worldlineop-htp worldlineop-htp-btn">
+<div class="js-payment-binary js-payment-{$worldlineopModuleName|escape:'htmlall':'UTF-8'}-htp worldlineop-htp-btn">
   <button id="js-worldlineop-btn-submit" type="submit" disabled="disabled" class="btn btn-primary center-block">
     {l s='Place order' mod='worldlineop'}
   </button>
@@ -25,7 +25,7 @@
 {if isset($tokenHTP)}
   {foreach $tokenHTP as $htp}
     <!-- Token HTP -->
-    <div class="js-payment-binary js-payment-worldlineop-token-htp-{$htp.id|escape:'htmlall':'UTF-8'} worldlineop-token-htp-btn">
+    <div class="js-payment-binary js-payment-{$worldlineopModuleName|escape:'htmlall':'UTF-8'}-token-htp-{$htp.id|escape:'htmlall':'UTF-8'} worldlineop-token-htp-btn">
       <button id="js-worldlineop-token-btn-submit-{$htp.id|escape:'htmlall':'UTF-8'}" type="submit" disabled="disabled" class="btn btn-primary center-block">
         {l s='Place order' mod='worldlineop'}
       </button>

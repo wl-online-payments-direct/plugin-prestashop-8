@@ -14,7 +14,7 @@
 if (!defined('_PS_VERSION_')) {
     exit;
 }
-require_once 'vendor/autoload.php';
+require_once __DIR__ . '/vendor/autoload.php';
 
 use Monolog\Logger;
 use PrestaShop\ModuleLibServiceContainer\DependencyInjection\ServiceContainer;
@@ -42,7 +42,7 @@ class Worldlineop extends PaymentModule
     {
         $this->name = 'worldlineop';
         $this->author = 'Worldline Online Payments';
-        $this->version = '2.0.43';
+        $this->version = '2.0.44';
         $this->tab = 'payments_gateways';
         $this->module_key = '089d13d0218de8085259e542483f4438';
         $this->currencies = true;
@@ -133,6 +133,35 @@ class Worldlineop extends PaymentModule
     }
 
     /**
+     * Logs to the module log; falls back to the PrestaShop log when the
+     * module logger itself cannot be created (e.g. the service container failed).
+     *
+     * @param string $message
+     * @param Throwable $e
+     *
+     * @return void
+     */
+    private function logError($message, Throwable $e)
+    {
+        try {
+            $this->getLogger()->error($message, [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+        } catch (Throwable $loggerError) {
+            PrestaShopLogger::addLog(
+                sprintf('[worldlineop] %s: %s', $message, $e->getMessage()),
+                3,
+                null,
+                'Module',
+                (int) $this->id,
+                true
+            );
+        }
+    }
+
+    /**
      * @return Context
      */
     public function getContext()
@@ -179,6 +208,7 @@ class Worldlineop extends PaymentModule
 
         switch ($controller) {
             case 'order':
+                Media::addJsDef(['worldlineopModuleName' => $this->name]);
                 $this->context->controller->registerJavascript(
                     'worldineoc-js-sdk',
                     'https://payment.direct.worldline-solutions.com/hostedtokenization/js/client/tokenizer.min.js',
@@ -245,13 +275,13 @@ class Worldlineop extends PaymentModule
         try {
             /** @var WorldlineOP\PrestaShop\Presenter\PaymentOptionsPresenter $paymentOptionsPresenter */
             $paymentOptionsPresenter = $this->getService('worldlineop.payment.presenter');
-        } catch (Exception $e) {
-            $this->getLogger()->error('Error while presenting payment options', ['message' => $e->getMessage()]);
+
+            return $paymentOptionsPresenter->present();
+        } catch (Throwable $e) {
+            $this->logError('Error while presenting payment options', $e);
 
             return [];
         }
-
-        return $paymentOptionsPresenter->present();
     }
 
     /**
@@ -259,6 +289,8 @@ class Worldlineop extends PaymentModule
      */
     public function hookDisplayPaymentByBinaries()
     {
+        $this->context->smarty->assign('worldlineopModuleName', $this->name);
+
         return $this->context->smarty->fetch($this->getLocalPath() . '/views/templates/front/hookDisplayPaymentByBinaries.tpl');
     }
 

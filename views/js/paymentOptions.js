@@ -18,10 +18,19 @@ var hostedTokenizationObj;
 const htpPrototype = function (e) {
   var invalidOptionsMap = new Map();
 
+  // Radio selector for this module's iframe options only (new card and saved cards).
+  // Redirect options of this module also carry the module name, so they must not match.
+  function getHtpRadioSelector(suffix) {
+    const name = worldlineopModuleName;
+
+    return 'input[type="radio"][data-module-name="' + name + '-htp"]' + suffix
+      + ', input[type="radio"][data-module-name^="' + name + '-token-htp-"]' + suffix;
+  }
+
 //adding this code to make sure that submit button stays disabled in case when credit card information is not valid
   function setWorldLineSubmitButton (buttonId) {
     document.addEventListener('DOMContentLoaded', function (){
-      const wlPayments = document.querySelectorAll('input[type="radio"][data-module-name*="worldlineop-"]');
+      const wlPayments = document.querySelectorAll(getHtpRadioSelector(''));
       wlPayments.forEach(function (el) {
         el.addEventListener('change', function (event) {
           const submitBtn = document.querySelector('#'+ buttonId);
@@ -50,7 +59,7 @@ const htpPrototype = function (e) {
   }
 
   function getSelectedWorldLineHtpPaymentMethod() {
-    return document.querySelector('input[type="radio"][data-module-name*="worldlineop-"]:checked');
+    return document.querySelector(getHtpRadioSelector(':checked'));
   }
 
   function toggleSubmitButton(submitBtn, isPaymentValid) {

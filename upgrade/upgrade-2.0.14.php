@@ -29,7 +29,7 @@ const ACCOUNT_SETTINGS_COLUMN_NAME = 'WORLDLINEOP_ACCOUNT_SETTINGS';
  */
 function upgrade_module_2_0_14($module)
 {
-    $previousShopContext = Shop::getContext();
+    $previousShopContext = worldlineop_get_shop_context_2_0_14();
     Shop::setContext(Shop::CONTEXT_ALL);
 
     $sql = 'SELECT id_shop_group, id_shop, value 
@@ -38,7 +38,7 @@ function upgrade_module_2_0_14($module)
     $results = Db::getInstance()->executeS($sql);
 
     if (!is_array($results)) {
-        Shop::setContext($previousShopContext);
+        worldlineop_restore_shop_context_2_0_14($previousShopContext, $module);
 
         return true;
     }
@@ -79,7 +79,7 @@ function upgrade_module_2_0_14($module)
         }
     }
 
-    Shop::setContext($previousShopContext);
+    worldlineop_restore_shop_context_2_0_14($previousShopContext, $module);
 
     $logger = $module->getLogger()->withName('Upgrade_2_0_14');
 
@@ -93,4 +93,68 @@ function upgrade_module_2_0_14($module)
     $logger->info('Upgrade to v2.0.14 finished with success');
 
     return true;
+}
+
+/**
+ * Captures the current shop context together with the shop and shop group IDs,
+ * so it can be fully restored after switching to Shop::CONTEXT_ALL.
+ *
+ * @return array
+ */
+function worldlineop_get_shop_context_2_0_14()
+{
+    return [
+        'context' => Shop::getContext(),
+        'idShop' => Shop::getContextShopID(),
+        'idShopGroup' => Shop::getContextShopGroupID(),
+    ];
+}
+
+/**
+ * Restores a shop context captured by worldlineop_get_shop_context_2_0_14().
+ * Shop::setContext(Shop::CONTEXT_SHOP) must never be called with a null ID: on PrestaShop 9
+ * it throws a TypeError from Shop::getGroupIdFromShopId().
+ *
+ * @param array $savedShopContext
+ * @param Module $module
+ *
+ * @return void
+ */
+function worldlineop_restore_shop_context_2_0_14(array $savedShopContext, Module $module)
+{
+    $context = (int) $savedShopContext['context'];
+
+    if ($context === Shop::CONTEXT_ALL) {
+        Shop::setContext(Shop::CONTEXT_ALL);
+
+        return;
+    }
+
+    if ($context === Shop::CONTEXT_GROUP && !empty($savedShopContext['idShopGroup'])) {
+        Shop::setContext(Shop::CONTEXT_GROUP, (int) $savedShopContext['idShopGroup']);
+
+        return;
+    }
+
+    Shop::setContext(Shop::CONTEXT_SHOP, worldlineop_resolve_shop_id_2_0_14($savedShopContext['idShop'], $module));
+}
+
+/**
+ * @param int|null $idShop
+ * @param Module $module
+ *
+ * @return int
+ */
+function worldlineop_resolve_shop_id_2_0_14($idShop, Module $module)
+{
+    if (!empty($idShop)) {
+        return (int) $idShop;
+    }
+
+    $contextShop = $module->context->shop ?? null;
+    if (Validate::isLoadedObject($contextShop)) {
+        return (int) $contextShop->id;
+    }
+
+    return (int) Configuration::get('PS_SHOP_DEFAULT');
 }
